@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para Sandy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0f1115;
+      --bg-2: #1c2426;
+      --ink: #f7f0e5;
+      --muted: #c7b9a6;
+      --gold: #e0b26d;
+      --rose: #d58c7b;
+      --glass: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.16);
+      --shadow: 0 20px 100px rgba(0, 0, 0, 0.45);
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(213, 140, 123, 0.22) 0, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(224, 178, 109, 0.18) 0, transparent 42%),
+        linear-gradient(140deg, var(--bg-1), var(--bg-2));
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .glow {
+      position: absolute;
+      width: 60vw;
+      height: 60vw;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.5;
+      transform: translate3d(0, 0, 0);
+      transition: transform 200ms linear;
+    }
+
+    .glow-a {
+      left: -15vw;
+      top: -15vw;
+      background: radial-gradient(circle, rgba(213, 140, 123, 0.45), transparent 70%);
+    }
+
+    .glow-b {
+      right: -15vw;
+      bottom: -18vw;
+      background: radial-gradient(circle, rgba(224, 178, 109, 0.42), transparent 70%);
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.13;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.2) 0 1px, transparent 1px),
+        radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px);
+      background-size: 3px 3px, 4px 4px;
+      mix-blend-mode: soft-light;
+    }
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(140deg, #121116, #151d1f);
+      transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out);
+    }
+
+    .intro.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    .intro-btn {
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: var(--glass);
+      border-radius: 999px;
+      padding: 20px 34px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      text-align: center;
+      transition: transform 320ms var(--ease-out), border-color 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+    }
+
+    .intro-btn:hover {
+      transform: translateY(-4px);
+      border-color: rgba(224, 178, 109, 0.45);
+      box-shadow: 0 24px 90px rgba(0, 0, 0, 0.5);
+    }
+
+    .intro-btn h1 {
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.08em;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1;
+    }
+
+    .intro-btn p {
+      margin-top: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .layout {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .card {
+      width: min(94vw, 700px);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.06));
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(26px);
+      padding: clamp(26px, 4vw, 52px);
+      opacity: 0;
+      transform: translateY(35px) scale(0.98);
+      transition: opacity 1s var(--ease-out), transform 1s var(--ease-out);
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      margin-bottom: 16px;
+    }
+
+    .question {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.15;
+      min-height: 120px;
+      margin-bottom: 22px;
+      text-wrap: balance;
+    }
+
+    .countdown {
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .buttons {
+      position: relative;
+      min-height: 86px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 14px 34px;
+      cursor: pointer;
+      transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out), background 260ms var(--ease-out), border-color 260ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #f4dfbf, var(--gold));
+      color: #2f1f0d;
+      box-shadow: 0 12px 42px rgba(224, 178, 109, 0.3);
+    }
+
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 20px 50px rgba(224, 178, 109, 0.34);
+    }
+
+    .btn-no {
+      position: absolute;
+      left: calc(50% + 76px);
+      top: calc(50% - 24px);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .message {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out);
+      border-top: 1px solid var(--line);
+      margin-top: 14px;
+      padding-top: 18px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      line-height: 1.3;
+      text-align: center;
+      color: #f8eee0;
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.8rem, 13vw, 9rem);
+      letter-spacing: 0.15em;
+      color: rgba(247, 240, 229, 0.08);
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 1.2s var(--ease-out), transform 1.2s var(--ease-out);
+      text-shadow: 0 0 50px rgba(224, 178, 109, 0.22);
+      user-select: none;
+      z-index: 1;
+    }
+
+    .hero.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .card.accepted .buttons,
+    .card.accepted .countdown {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 320ms ease, transform 320ms ease;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @media (max-width: 640px) {
+      .layout {
+        padding: 18px;
+      }
+
+      .question {
+        min-height: 90px;
+      }
+
+      .buttons {
+        min-height: 110px;
+      }
+
+      .btn {
+        padding: 12px 24px;
+      }
+
+      .btn-no {
+        left: auto;
+        right: 10px;
+        top: calc(50% - 24px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="glow glow-a" id="glowA"></div>
+    <div class="glow glow-b" id="glowB"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <section class="intro" id="intro">
+    <button class="intro-btn" id="startBtn" aria-label="Iniciar experiencia">
+      <h1>Para Sandy</h1>
+      <p>Toca para comenzar</p>
+    </button>
+  </section>
+
+  <main class="layout">
+    <article class="card" id="card">
+      <p class="eyebrow">Invitacion especial</p>
+      <h2 class="question" id="question"></h2>
+      <p class="countdown" id="countdown" aria-live="polite"></p>
+      <div class="buttons" id="buttons">
+        <button class="btn btn-yes" id="yesBtn">Si</button>
+        <button class="btn btn-no" id="noBtn">No</button>
+      </div>
+      <p class="message" id="message"></p>
+    </article>
+  </main>
+
+  <div class="hero" id="hero">SANDY</div>
+
+  <audio id="music" preload="none" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2021/09/20/audio_884fe92c9e.mp3?filename=romantic-piano-11706.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    class PremiumValentinePage {
+      constructor() {
+        this.intro = document.getElementById("intro");
+        this.startBtn = document.getElementById("startBtn");
+        this.card = document.getElementById("card");
+        this.question = document.getElementById("question");
+        this.countdown = document.getElementById("countdown");
+        this.buttons = document.getElementById("buttons");
+        this.yesBtn = document.getElementById("yesBtn");
+        this.noBtn = document.getElementById("noBtn");
+        this.message = document.getElementById("message");
+        this.hero = document.getElementById("hero");
+        this.music = document.getElementById("music");
+        this.glowA = document.getElementById("glowA");
+        this.glowB = document.getElementById("glowB");
+
+        this.noMoves = 0;
+        this.maxNoMoves = 12;
+
+        this.init();
+      }
+
+      init() {
+        this.startBtn.addEventListener("click", () => this.startExperience());
+        this.startBtn.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            this.startExperience();
+          }
+        });
+
+        this.yesBtn.addEventListener("click", () => this.acceptInvite());
+        this.noBtn.addEventListener("pointerenter", () => this.evadeNoButton());
+        this.noBtn.addEventListener("touchstart", () => this.evadeNoButton(), { passive: true });
+        this.noBtn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          this.evadeNoButton();
+        });
+
+        this.updateCountdown();
+        this.timer = setInterval(() => this.updateCountdown(), 1000);
+
+        this.initParallax();
+        this.initParticles();
+      }
+
+      startExperience() {
+        if (this.card.classList.contains("visible")) return;
+
+        this.intro.classList.add("hidden");
+        this.card.classList.add("visible");
+        this.typewriter("Sandy, quieres ser mi San Valentin?");
+        this.fadeInMusic();
+      }
+
+      async fadeInMusic() {
+        try {
+          this.music.volume = 0;
+          await this.music.play();
+          let volume = 0;
+          const step = 0.02;
+          const fade = setInterval(() => {
+            volume = Math.min(0.38, volume + step);
+            this.music.volume = volume;
+            if (volume >= 0.38) clearInterval(fade);
+          }, 100);
+        } catch (error) {
+          console.warn("Autoplay bloqueado por el navegador:", error);
+        }
+      }
+
+      typewriter(text, speed = 36) {
+        this.question.textContent = "";
+        let index = 0;
+        const run = () => {
+          if (index >= text.length) return;
+          this.question.textContent += text.charAt(index);
+          index += 1;
+          setTimeout(run, speed);
+        };
+        run();
+      }
+
+      evadeNoButton() {
+        if (this.noMoves >= this.maxNoMoves) {
+          this.noBtn.style.opacity = "0";
+          this.noBtn.style.pointerEvents = "none";
+          return;
+        }
+
+        const containerRect = this.buttons.getBoundingClientRect();
+        const buttonRect = this.noBtn.getBoundingClientRect();
+        const maxX = Math.max(0, containerRect.width - buttonRect.width - 8);
+        const maxY = Math.max(0, containerRect.height - buttonRect.height - 8);
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+
+        this.noBtn.style.left = x + "px";
+        this.noBtn.style.top = y + "px";
+        this.noMoves += 1;
+
+        const scale = Math.min(1.55, 1 + this.noMoves * 0.04);
+        this.yesBtn.style.transform = "scale(" + scale.toFixed(2) + ")";
+      }
+
+      acceptInvite() {
+        this.card.classList.add("accepted");
+        this.hero.classList.add("show");
+        this.message.innerHTML = "Te prometo un 14 de febrero elegante, unico y especial.<br>Nos vemos el 14 de febrero.";
+        this.message.classList.add("show");
+      }
+
+      updateCountdown() {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        let target = new Date(currentYear, 1, 14, 0, 0, 0, 0);
+        if (now > target) {
+          target = new Date(currentYear + 1, 1, 14, 0, 0, 0, 0);
+        }
+
+        const diffMs = target - now;
+        const days = Math.floor(diffMs / 86400000);
+        const hours = Math.floor((diffMs % 86400000) / 3600000);
+        const mins = Math.floor((diffMs % 3600000) / 60000);
+        const secs = Math.floor((diffMs % 60000) / 1000);
+
+        this.countdown.textContent = "Faltan " + days + "d " + hours + "h " + mins + "m " + secs + "s";
+      }
+
+      initParallax() {
+        let raf = null;
+        const onMove = (event) => {
+          if (raf) cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            const x = (event.clientX / window.innerWidth - 0.5) * 24;
+            const y = (event.clientY / window.innerHeight - 0.5) * 24;
+            this.glowA.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+            this.glowB.style.transform = "translate3d(" + (-x * 1.1) + "px," + (-y * 1.1) + "px,0)";
+          });
+        };
+        window.addEventListener("pointermove", onMove);
+      }
+
+      initParticles() {
+        const canvas = document.getElementById("particles");
+        const ctx = canvas.getContext("2d");
+        const particles = [];
+        const total = 90;
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+
+        resize();
+        window.addEventListener("resize", resize);
+
+        for (let i = 0; i < total; i += 1) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.8 + 0.2,
+            v: Math.random() * 0.35 + 0.1,
+            drift: (Math.random() - 0.5) * 0.16
+          });
+        }
+
+        const draw = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "rgba(247, 240, 229, 0.32)";
+
+          for (const p of particles) {
+            p.y -= p.v;
+            p.x += p.drift;
+
+            if (p.y < -4) p.y = canvas.height + 4;
+            if (p.x < -4) p.x = canvas.width + 4;
+            if (p.x > canvas.width + 4) p.x = -4;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          requestAnimationFrame(draw);
+        };
+
+        draw();
+      }
+    }
+
+    new PremiumValentinePage();
+  </script>
+</body>
+</html>
